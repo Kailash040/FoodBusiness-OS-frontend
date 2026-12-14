@@ -3,13 +3,16 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+
 import Link from "next/link";
 import { loginRequest } from "../../../redux/slices/authSlice";
+import GoogleLogin from "../../../components/GoogleLogin";
 
 export default function LoginPage() {
     const dispatch = useDispatch();
     const router = useRouter();
-
+    const { data: session, status } = useSession();
     const { user, isAuthenticated, loading, error } =
         useSelector((state) => state.auth);
 
@@ -18,12 +21,23 @@ export default function LoginPage() {
         password: "",
     });
 
+    // useEffect(() => {
+    //     if (isAuthenticated && user) {
+    //         router.replace("/welcome");
+    //     }
+    // }, [isAuthenticated, user, router]);
+
+    // 
     useEffect(() => {
-        if (isAuthenticated && user) {
+        if (status === "authenticated") {
             router.replace("/welcome");
         }
-    }, [isAuthenticated, user, router]);
+    }, [status, router]);
 
+    if (status === "loading") {
+        return <p>Loading...</p>;
+    }
+    // 
     const handleSubmit = (e) => {
         e.preventDefault();
         dispatch(loginRequest(form));
@@ -33,45 +47,18 @@ export default function LoginPage() {
         <main className="auth-container">
             <div className="auth-card">
                 <h1>Welcome Back</h1>
-                <p>Login to access your dashboard.</p>
 
-                <form onSubmit={handleSubmit}>
-                    <label>Email Address</label>
+                <p>Login to your account</p>
 
-                    <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={form.email}
-                        onChange={(e) =>
-                            setForm({ ...form, email: e.target.value })
-                        }
-                        required
-                    />
+                <GoogleLogin />
 
-                    <label>Password</label>
+                <div className="divider">
+                    OR
+                </div>
 
-                    <input
-                        type="password"
-                        placeholder="Enter your password"
-                        value={form.password}
-                        onChange={(e) =>
-                            setForm({ ...form, password: e.target.value })
-                        }
-                        required
-                    />
-                    <div>
-
-                        <p>
-                            Don't have an account?{" "}
-                            <Link href="/register">Create Account</Link>
-                        </p>
-                    </div>
-                    {error && <p className="error">{error}</p>}
-
-                    <button type="submit" disabled={loading}>
-                        {loading ? "Logging in..." : "Login"}
-                    </button>
-                </form>
+                <Link href="/register">
+                    Create an account
+                </Link>
             </div>
         </main>
     );

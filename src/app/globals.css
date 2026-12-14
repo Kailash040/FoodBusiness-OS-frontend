@@ -99,3 +99,27 @@ button:disabled {
   display: grid;
   place-items: center;
 }
+.google-button {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: white;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.google-button:hover {
+  background: #f8fafc;
+}
+
+.divider {
+  text-align: center;
+  margin: 22px 0;
+  color: #94a3b8;
+}

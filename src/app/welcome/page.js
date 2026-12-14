@@ -1,72 +1,42 @@
-"use client";
-
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
-
-import {
-    getMeRequest,
-    logoutRequest,
-} from "../../../redux/slices/authSlice";
+import { auth } from "../../../auth";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import LogoutButton from "../../../components/LogoutButton";
 
 export default function WelcomePage() {
-    const dispatch = useDispatch();
-    const router = useRouter();
+    return (
+        <Suspense fallback={<p>Loading...</p>}>
+            <WelcomeContent />
+        </Suspense>
+    );
+}
 
-    const {
-        user,
-        isAuthenticated,
-        initialized,
-        loading,
-        error,
-    } = useSelector((state) => state.auth);
+async function WelcomeContent() {
+    const session = await auth();
 
-    useEffect(() => {
-        if (!initialized) {
-            dispatch(getMeRequest());
-        }
-    }, [initialized, dispatch]);
+    if (!session) {
+        redirect("/login");
+    }
 
-    useEffect(() => {
-        if (initialized && !isAuthenticated) {
-            router.replace("/login");
-        }
-    }, [initialized, isAuthenticated, router]);
-
-    const handleLogout = () => {
-        dispatch(logoutRequest());
-    };
-
-    if (!initialized || !isAuthenticated || !user) {
-        return <div className="loading">Loading...</div>;
+    if (
+        session.backendAuthError ||
+        !session.user?.id
+    ) {
+        redirect("/login?error=backend");
     }
 
     return (
         <main className="welcome-container">
             <div className="welcome-card">
-                <h1>Hello, {user.name}! 👋</h1>
+                <h1>Welcome, {session.user.name}! 👋</h1>
 
-                <p>You have successfully logged in.</p>
+                <p>Google login successful.</p>
 
-                <div className="user-details">
-                    <p>
-                        <strong>Name:</strong> {user.name}
-                    </p>
+                <p>Email: {session.user.email}</p>
 
-                    <p>
-                        <strong>Email:</strong> {user.email}
-                    </p>
+                <p>Backend User ID: {session.user.id}</p>
 
-                    <p>
-                        <strong>Status:</strong> Authenticated
-                    </p>
-                </div>
-
-                {error && <p className="error">{error}</p>}
-
-                <button onClick={handleLogout} disabled={loading}>
-                    {loading ? "Logging out..." : "Logout"}
-                </button>
+                <LogoutButton />
             </div>
         </main>
     );

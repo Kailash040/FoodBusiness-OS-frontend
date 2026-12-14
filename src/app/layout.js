@@ -1,18 +1,18 @@
-import StoreProvider from "./StoreProvider";
+import Providers from "./providers";
 import "./globals.css";
 
 export const metadata = {
-  title: "Authentication App",
-  description: "Next.js Redux Saga Authentication",
+  title: "Google Authentication",
+  description: "NextAuth Google Login",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <StoreProvider>
+        <Providers>
           {children}
-        </StoreProvider>
+        </Providers>
       </body>
     </html>
   );
